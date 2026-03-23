@@ -1,0 +1,268 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:NetworkAnalyzer.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="750"
+        x:Class="NetworkAnalyzer.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Анализатор сетевых подключений"
+        Width="1100" Height="750"
+        MinWidth="900" MinHeight="600"
+        WindowStartupLocation="CenterScreen">
+
+    <Design.DataContext>
+        <vm:MainWindowViewModel/>
+    </Design.DataContext>
+
+    <DockPanel Margin="10">
+
+        <Border DockPanel.Dock="Bottom"
+                Background="#2D2D30" CornerRadius="4"
+                Padding="10,5" Margin="0,5,0,0">
+            <DockPanel>
+                <TextBlock Text="{Binding StatusMessage}"
+                           Foreground="#CCCCCC"
+                           VerticalAlignment="Center"/>
+                <ProgressBar DockPanel.Dock="Right"
+                             IsIndeterminate="True"
+                             IsVisible="{Binding IsLoading}"
+                             Width="100" Height="8"
+                             Margin="10,0,0,0"/>
+            </DockPanel>
+        </Border>
+
+        <Border DockPanel.Dock="Top"
+                Background="#0078D4" CornerRadius="6"
+                Padding="15,10" Margin="0,0,0,10">
+            <TextBlock Text="🌐 Анализатор сетевых подключений"
+                       FontSize="22" FontWeight="Bold"
+                       Foreground="White"
+                       HorizontalAlignment="Center"/>
+        </Border>
+
+        <TabControl>
+
+            <TabItem Header="Сетевые интерфейсы">
+                <DockPanel Margin="5">
+
+                    <Button DockPanel.Dock="Top"
+                            Content="Обновить список интерфейсов"
+                            Command="{Binding LoadNetworkInterfacesCommand}"
+                            HorizontalAlignment="Left"
+                            Padding="15,8"
+                            Margin="0,0,0,10"/>
+
+                    <Grid ColumnDefinitions="*,10,1.5*">
+
+                        <Border Grid.Column="0"
+                                BorderBrush="#CCCCCC" BorderThickness="1"
+                                CornerRadius="4" Padding="5">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Top"
+                                           Text="Сетевые интерфейсы:"
+                                           FontWeight="Bold"
+                                           Margin="5,5,5,8"/>
+                                <ListBox ItemsSource="{Binding NetworkInterfaces}"
+                                         SelectedItem="{Binding SelectedInterface}"
+                                         Padding="3">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <TextBlock Text="" VerticalAlignment="Center"/>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Name}"
+                                                               FontWeight="SemiBold"/>
+                                                    <TextBlock Text="{Binding Status}"
+                                                               FontSize="11"
+                                                               Foreground="Gray"/>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </DockPanel>
+                        </Border>
+
+                        <Border Grid.Column="2"
+                                BorderBrush="#CCCCCC" BorderThickness="1"
+                                CornerRadius="4" Padding="5">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Top"
+                                           Text="Информация об интерфейсе:"
+                                           FontWeight="Bold"
+                                           Margin="5,5,5,8"/>
+                                <ScrollViewer>
+                                    <TextBlock Text="{Binding InterfaceDetails}"
+                                               FontFamily="Cascadia Code, Menlo, Courier New, monospace"
+                                               FontSize="13"
+                                               TextWrapping="Wrap"
+                                               Margin="5"/>
+                                </ScrollViewer>
+                            </DockPanel>
+                        </Border>
+                    </Grid>
+                </DockPanel>
+            </TabItem>
+
+            <TabItem Header="Анализ URL/URI">
+                <DockPanel Margin="5">
+
+                    <Border DockPanel.Dock="Top"
+                            Background="#F5F5F5" CornerRadius="6"
+                            Padding="10" Margin="0,0,0,10">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Введите URL для анализа:"
+                                       FontWeight="Bold"/>
+                            <TextBox Text="{Binding UrlInput}"
+                                     Watermark="https://example.com:8080/path?key=value#fragment"
+                                     FontSize="14"/>
+                            <WrapPanel Orientation="Horizontal"
+                                       HorizontalAlignment="Center">
+                                <Button Content="🔍 Парсить URL"
+                                        Command="{Binding ParseUrlCommand}"
+                                        Padding="15,8" Margin="5"/>
+                                <Button Content="📡 Ping"
+                                        Command="{Binding PingHostCommand}"
+                                        Padding="15,8" Margin="5"/>
+                                <Button Content="🌐 DNS"
+                                        Command="{Binding ResolveDnsCommand}"
+                                        Padding="15,8" Margin="5"/>
+                                <Button Content="📋 Тип адреса"
+                                        Command="{Binding CheckAddressTypeCommand}"
+                                        Padding="15,8" Margin="5"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Grid RowDefinitions="*,*" ColumnDefinitions="*,*"
+                          Margin="0,0,0,0">
+
+                        <Border Grid.Row="0" Grid.Column="0"
+                                BorderBrush="#CCCCCC" BorderThickness="1"
+                                CornerRadius="4" Padding="5" Margin="0,0,5,5">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Top"
+                                           Text="Компоненты URL"
+                                           FontWeight="Bold" Margin="5,2,5,5"/>
+                                <ScrollViewer>
+                                    <TextBlock Text="{Binding UrlParseResult}"
+                                               FontFamily="Cascadia Code, Menlo, Courier New, monospace"
+                                               FontSize="12"
+                                               TextWrapping="Wrap"
+                                               Margin="5"/>
+                                </ScrollViewer>
+                            </DockPanel>
+                        </Border>
+
+                        <Border Grid.Row="0" Grid.Column="1"
+                                BorderBrush="#CCCCCC" BorderThickness="1"
+                                CornerRadius="4" Padding="5" Margin="5,0,0,5">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Top"
+                                           Text="Результат Ping"
+                                           FontWeight="Bold" Margin="5,2,5,5"/>
+                                <ScrollViewer>
+                                    <TextBlock Text="{Binding PingResult}"
+                                               FontFamily="Cascadia Code, Menlo, Courier New, monospace"
+                                               FontSize="12"
+                                               TextWrapping="Wrap"
+                                               Margin="5"/>
+                                </ScrollViewer>
+                            </DockPanel>
+                        </Border>
+
+                        <Border Grid.Row="1" Grid.Column="0"
+                                BorderBrush="#CCCCCC" BorderThickness="1"
+                                CornerRadius="4" Padding="5" Margin="0,5,5,0">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Top"
+                                           Text="DNS-информация"
+                                           FontWeight="Bold" Margin="5,2,5,5"/>
+                                <ScrollViewer>
+                                    <TextBlock Text="{Binding DnsResult}"
+                                               FontFamily="Cascadia Code, Menlo, Courier New, monospace"
+                                               FontSize="12"
+                                               TextWrapping="Wrap"
+                                               Margin="5"/>
+                                </ScrollViewer>
+                            </DockPanel>
+                        </Border>
+
+                        <Border Grid.Row="1" Grid.Column="1"
+                                BorderBrush="#CCCCCC" BorderThickness="1"
+                                CornerRadius="4" Padding="5" Margin="5,5,0,0">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Top"
+                                           Text="Тип адреса"
+                                           FontWeight="Bold" Margin="5,2,5,5"/>
+                                <ScrollViewer>
+                                    <TextBlock Text="{Binding AddressTypeResult}"
+                                               FontFamily="Cascadia Code, Menlo, Courier New, monospace"
+                                               FontSize="12"
+                                               TextWrapping="Wrap"
+                                               Margin="5"/>
+                                </ScrollViewer>
+                            </DockPanel>
+                        </Border>
+                    </Grid>
+                </DockPanel>
+            </TabItem>
+
+            <TabItem Header="История проверок">
+                <DockPanel Margin="5">
+                    <Button DockPanel.Dock="Top"
+                            Content="Очистить историю"
+                            Command="{Binding ClearHistoryCommand}"
+                            HorizontalAlignment="Left"
+                            Padding="15,8"
+                            Margin="0,0,0,10"/>
+
+                    <Border BorderBrush="#CCCCCC" BorderThickness="1"
+                            CornerRadius="4" Padding="5">
+                        <ListBox ItemsSource="{Binding UrlHistory}"
+                                 Padding="3">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="#F9F9F9"
+                                            CornerRadius="4"
+                                            Padding="10,6" Margin="2">
+                                        <Grid ColumnDefinitions="Auto,*,Auto">
+                                            <TextBlock Grid.Column="0"
+                                                       Text="{Binding Timestamp, StringFormat={}{0:HH:mm:ss}}"
+                                                       Foreground="Gray"
+                                                       FontFamily="Menlo, monospace"
+                                                       VerticalAlignment="Center"
+                                                       Margin="0,0,10,0"/>
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="{Binding Url}"
+                                                           FontWeight="SemiBold"/>
+                                                <TextBlock FontSize="11" Foreground="Gray">
+                                                    <TextBlock.Text>
+                                                        <MultiBinding StringFormat="{}{0} | {1}">
+                                                            <Binding Path="Host"/>
+                                                            <Binding Path="AddressType"/>
+                                                        </MultiBinding>
+                                                    </TextBlock.Text>
+                                                </TextBlock>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2"
+                                                        Orientation="Horizontal"
+                                                        VerticalAlignment="Center"
+                                                        Spacing="5">
+                                                <TextBlock Text="{Binding PingTime, StringFormat={}{0}ms}"
+                                                           FontFamily="Menlo, monospace"
+                                                           VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Border>
+                </DockPanel>
+            </TabItem>
+
+        </TabControl>
+    </DockPanel>
+</Window>
